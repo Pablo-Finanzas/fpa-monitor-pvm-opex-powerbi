@@ -57,24 +57,22 @@ Al cierre de septiembre de 2026 (9 meses reales + 3 meses de *forecast*), el tab
 
 ---
 
-## Modelado de Datos (Esquema en Estrella)
+## Arquitectura del modelo y lógica DAX
 
-![Modelo de Datos](imagenes/04_modelo_datos.png)
+### Modelo en esquema de estrella
 
-El modelo se diseñó bajo una arquitectura de **esquema en estrella** con tablas de hechos separadas por proceso de negocio, relaciones uno a muchos (`1:*`) y filtrado unidireccional para evitar ambigüedad y optimizar el motor VertiPaq:
+* **Tablas de hechos:** `Fact_Ventas_Costos`, `Fact_OPEX`, `Fact_INPC_INEGI` (INEGI).
+* **Dimensiones:** `Dim_Calendario` (con bandera `Es_Cierre_Real` para cortes YTD y proyección 9+3), `Dim_Productos`, `Dim_Canales_Regiones`, `Dim_Centros_Costo`.
+* **Tablas auxiliares y medidas:** `Dim_Estructura_PL` (plantilla del Estado de Resultados), `Dim_Puente_PVM` (secuencia de la cascada PVM), `_Medidas`.
 
-| Tabla | Tipo | Granularidad / Rol en el Modelo | Relaciones Clave |
-| :--- | :--- | :--- | :--- |
-| **Fact_Ventas_Costos** | Hechos | Mes × Escenario (*Real, Presupuesto, Forecast*) × SKU × Canal/Región | Fecha, SKU_ID, Canal_Region_ID (`*:1`) |
-| **Fact_OPEX** | Hechos | Mes × Escenario × Cuenta Contable OPEX | Fecha, Cuenta_OPEX_ID (`*:1`) |
-| **Fact_INPC_INEGI** | Hechos | Mes × Índice de Precios al Consumidor (INPC) e inflación anual | Fecha (`*:1`) |
-| **Dim_Calendario** | Dimensión | Calendario maestro (2024–2026) con bandera Es_Cierre_Real para cortes YTD y 9+3 | Filtra a las 3 tablas de hechos (`1:*`) |
-| **Dim_Productos** | Dimensión | Catálogo de SKUs agrupados por Linea_Negocio | Filtra a Fact_Ventas_Costos (`1:*`) |
-| **Dim_Canales_Regiones** | Dimensión | Catálogo comercial por Canal y región | Filtra a Fact_Ventas_Costos (`1:*`) |
-| **Dim_Centros_Costo** | Dimensión | Jerarquía Centro_Costo → Cuenta_Contable, Tipo_Gasto (*Fijo/Variable*) y Rubro_PL | Filtra a Fact_OPEX (`1:*`) |
-| **Dim_Estructura_PL** | Auxiliar (desconectada) | Plantilla ordenada (Orden_PL) de las 13 líneas del Estado de Resultados | Evaluada vía `SWITCH()` en DAX |
-| **Dim_Puente_PVM** | Auxiliar (desconectada) | Secuencia ordenada de pasos para el gráfico de cascada PVM | Evaluada vía `SWITCH()` en DAX |
-| **_Medidas** | Contenedor DAX | Tabla dedicada con medidas organizadas en carpetas funcionales (P&L, PVM, INEGI, OPEX) | Sin relaciones |
+![Modelo de Datos](img/04_modelo_datos.png)
+
+### Lógica DAX destacada
+
+* **Estado de Resultados unificado:** Medidas centrales con `SWITCH()` sobre `Dim_Estructura_PL` y cadenas de formato dinámico para combinar moneda (`$#,##0`), porcentajes (`0.00%`) y puntos porcentuales (`pp`) en una misma tabla.
+* **Puente PVM dinámico:** Iteración a nivel `SKU × Canal` con `SUMX` y `KEEPFILTERS` para aislar *Volumen*, *Mezcla*, *Precio Neto* y *Costo Unitario* respondiendo a cualquier filtro.
+* **Crecimiento real (Ecuación de Fisher):** Deflación automática de ventas y costo de ventas contra el INPC anual: `((1 + Crecimiento_Nominal) / (1 + Inflacion_INEGI)) - 1`.
+* **Cierre 9+3 y semáforos financieros:** Combinación automática de meses reales (`Es_Cierre_Real = "Sí"`) y *forecast* para proyectar el cierre anual, con inversión de semáforo según la naturaleza contable de cada cuenta.
 
 ### Decisiones Técnicas de DAX
 
