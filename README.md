@@ -65,7 +65,7 @@ Al cierre de septiembre de 2026 (9 meses reales + 3 meses de *forecast*), el tab
 * **Dimensiones:** `Dim_Calendario` (con bandera `Es_Cierre_Real` para cortes YTD y proyección 9+3), `Dim_Productos`, `Dim_Canales_Regiones`, `Dim_Centros_Costo`.
 * **Tablas auxiliares y medidas:** `Dim_Estructura_PL` (plantilla del Estado de Resultados), `Dim_Puente_PVM` (secuencia de la cascada PVM), `_Medidas`.
 
-![Modelo de Datos](img/04_modelo_datos.png)
+![Modelo de Datos](imagenes/04_modelo_datos.png)
 
 ### Lógica DAX destacada
 
