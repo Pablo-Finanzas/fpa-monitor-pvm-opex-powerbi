@@ -62,33 +62,28 @@ Al cierre de septiembre de 2026 (9 meses reales + 3 meses de *forecast*), el tab
 ### Modelo en esquema de estrella
 
 * **Tablas de hechos:** `Fact_Ventas_Costos`, `Fact_OPEX`, `Fact_INPC_INEGI` (INEGI).
-* **Dimensiones:** `Dim_Calendario` (con bandera `Es_Cierre_Real` para cortes YTD y proyección 9+3), `Dim_Productos`, `Dim_Canales_Regiones`, `Dim_Centros_Costo`.
-* **Tablas auxiliares y medidas:** `Dim_Estructura_PL` (plantilla del Estado de Resultados), `Dim_Puente_PVM` (secuencia de la cascada PVM), `_Medidas`.
+* **Dimensiones:** `Dim_Calendario` (con bandera `Es_Cierre_Real` para cortes YTD y cierre 9+3), `Dim_Productos`, `Dim_Canales_Regiones`, `Dim_Centros_Costo`.
+* **Tablas auxiliares y medidas:** `Dim_Estructura_PL`, `Dim_Puente_PVM`, `_Medidas`.
 
-![Modelo de Datos](imagenes/04_modelo_datos.png)
+![Modelo de Datos](imagen/04_modelo_datos.png)
 
-### Lógica DAX destacada
+### Medidas DAX destacadas (organizadas en `_Medidas`)
 
-* **Estado de Resultados unificado:** Medidas centrales con `SWITCH()` sobre `Dim_Estructura_PL` y cadenas de formato dinámico para combinar moneda (`$#,##0`), porcentajes (`0.00%`) y puntos porcentuales (`pp`) en una misma tabla.
-* **Puente PVM dinámico:** Iteración a nivel `SKU × Canal` con `SUMX` y `KEEPFILTERS` para aislar *Volumen*, *Mezcla*, *Precio Neto* y *Costo Unitario* respondiendo a cualquier filtro.
-* **Crecimiento real (Ecuación de Fisher):** Deflación automática de ventas y costo de ventas contra el INPC anual: `((1 + Crecimiento_Nominal) / (1 + Inflacion_INEGI)) - 1`.
-* **Cierre 9+3 y semáforos financieros:** Combinación automática de meses reales (`Es_Cierre_Real = "Sí"`) y *forecast* para proyectar el cierre anual, con inversión de semáforo según la naturaleza contable de cada cuenta.
+* **Estado de Resultados y cierre 9+3 (`01_PL_KPIs`):** Uso de `SWITCH()` sobre `Dim_Estructura_PL` combinado con cadenas de formato dinámico para mostrar moneda (`$#,##0`), porcentajes (`0.00%`) y puntos porcentuales (`pp`) en una misma tabla, además de sumar automáticamente meses reales (`Es_Cierre_Real = "Sí"`) y *forecast* para el cierre anual.
+* **Descomposición PVM (`02_PVM`):** Cálculo iterativo a nivel `SKU × Canal` con `SUMX` y `KEEPFILTERS` para aislar *Volumen*, *Mezcla*, *Precio Neto* y *Costo Unitario*, reconciliando al peso la variación de Utilidad Bruta bajo cualquier filtro.
+* **Deflación real INEGI (`03_Inflacion`):** Aplicación de la ecuación de Fisher (`((1 + Crecimiento_Nominal) / (1 + Inflacion_INEGI)) - 1`) para contrastar el crecimiento nominal frente al real en ventas y costo de ventas contra el INPC anual.
+* **Control presupuestal y semáforos (`04_OPEX_KPIs`):** Seguimiento de desviaciones por centro de costo, cuenta contable y tipo de gasto (*Fijo* vs. *Variable*), con inversión automática de semáforo financiero según la naturaleza contable de cada rubro y medida hexadecimal para sombreado de subtotales.
 
-### Decisiones Técnicas de DAX
+## Exploración y revisión técnica
 
-* **Estado de Resultados unificado:** Medidas centrales con `SWITCH()` sobre `Dim_Estructura_PL` combinadas con cadenas de formato dinámico para mostrar moneda (`$#,##0`), porcentajes (`0.00%`) y puntos porcentuales (`pp`) dentro de la misma tabla.
-* **Descomposición PVM dinámica:** Iteración a nivel SKU × Canal (`SUMX` / `KEEPFILTERS`) para que los efectos de *Volumen*, *Mezcla*, *Precio Neto* y *Costo Unitario* se recalculen y concilien al peso bajo cualquier combinación de filtros.
-* **Deflación real (Ecuación de Fisher):** Cálculo de tasas reales descontando la inflación anual del INPC: `((1 + Crecimiento_Nominal) / (1 + Inflacion_INEGI)) - 1`.
-* **Lógica de cierre 9+3 y corte YTD:** Uso del atributo `Es_Cierre_Real` en `Dim_Calendario` para comparar automáticamente meses cerrados (*Real vs. Presupuesto YTD*) y sumar *Real + Forecast* para la proyección anual sin modificar fórmulas al avanzar de mes.
-* **Semáforos contables automatizados:** Inversión automática del color favorable/desfavorable según la naturaleza del rubro (ingresos/márgenes vs. costos/gastos).
+* **Versión ejecutiva en PDF:** Puedes consultar o descargar el informe completo de 3 páginas directamente en [`Control Presupuestal y P&L Dinámico (FP&A).pdf`](Control Presupuestal y P&L Dinámico (FP&A).pdf).
+* **Archivo fuente (`.pbix`):** Disponible bajo solicitud para revisiones técnicas del modelo estrella, transformaciones en Power Query y lógica DAX.
 
----
+## Herramientas utilizadas
 
-## Herramientas Utilizadas
-
-* **Power BI Desktop:** Modelado dimensional, DAX avanzado, formato dinámico y visualización ejecutiva.
-* **Power Query:** Transformación, tipado y normalización de catálogos.
-* **Microsoft Excel:** Estructuración de la base financiera y auditoría de conciliación.
+* **Power BI Desktop:** Modelado dimensional en esquema de estrella, DAX avanzado, cadenas de formato dinámico y visualización ejecutiva.
+* **Power Query:** Limpieza, tipado y normalización de catálogos y tablas de hechos.
+* **Microsoft Excel:** Estructuración de la base financiera multianual y conciliación contable.
 
 ---
 
