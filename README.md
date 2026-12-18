@@ -87,9 +87,4 @@ Al cierre de septiembre de 2026 (9 meses reales + 3 meses de *forecast*), el tab
 
 ---
 
-## Exploración y revisión técnica
-
-* **Versión ejecutiva en PDF:** Puedes consultar o descargar el informe completo de 3 páginas directamente en [`Control Presupuestal y P&L Dinámico (FP&A).pdf`](Control Presupuestal y P&L Dinámico (FP&A).pdf).
-* **Archivo fuente (`.pbix`):** Disponible bajo solicitud para revisiones técnicas del modelo estrella, transformaciones en Power Query y lógica DAX.
-
 > *Las cifras financieras corporativas corresponden a un caso práctico simulado con fines demostrativos de portafolio, estructurado bajo criterios contables y de FP&A reales e integrado con la metodología de deflación del INPC (INEGI).*
