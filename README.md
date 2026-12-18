@@ -65,7 +65,7 @@ Al cierre de septiembre de 2026 (9 meses reales + 3 meses de *forecast*), el tab
 * **Dimensiones:** `Dim_Calendario` (con bandera `Es_Cierre_Real` para cortes YTD y cierre 9+3), `Dim_Productos`, `Dim_Canales_Regiones`, `Dim_Centros_Costo`.
 * **Tablas auxiliares y medidas:** `Dim_Estructura_PL`, `Dim_Puente_PVM`, `_Medidas`.
 
-![Modelo de Datos](imagen/04_modelo_datos.png)
+![Modelo de Datos](imagenes/04_modelo_datos.png)
 
 ### Medidas DAX destacadas (organizadas en `_Medidas`)
 
@@ -76,7 +76,7 @@ Al cierre de septiembre de 2026 (9 meses reales + 3 meses de *forecast*), el tab
 
 ## Exploración y revisión técnica
 
-* **Versión ejecutiva en PDF:** Puedes consultar o descargar el informe completo de 3 páginas directamente en [`Control Presupuestal y P&L Dinámico (FP&A).pdf`](Control Presupuestal y P&L Dinámico (FP&A).pdf).
+* **Versión ejecutiva en PDF:** Puedes consultar o descargar el informe completo de 3 páginas directamente en [`Control Presupuestal y P&L Dinámico (FP&A).pdf´](Control Presupuestal y P&L Dinámico (FP&A).pdf).
 * **Archivo fuente (`.pbix`):** Disponible bajo solicitud para revisiones técnicas del modelo estrella, transformaciones en Power Query y lógica DAX.
 
 ## Herramientas utilizadas
