@@ -94,8 +94,9 @@ El modelo se diseñó bajo una arquitectura de **esquema en estrella** con tabla
 
 ---
 
-## Nota sobre Propiedad y Demostración
+## Exploración y revisión técnica
 
-Este repositorio documenta la arquitectura del modelo de datos, la lógica financiera y las vistas ejecutivas del proyecto. Por resguardo de propiedad intelectual, el archivo fuente `.pbix` y la base de datos no son públicos; sin embargo, puedo realizar una **demostración interactiva en vivo** del tablero y su código DAX durante entrevistas técnicas.
+* **Versión ejecutiva en PDF:** Puedes consultar o descargar el informe completo de 3 páginas directamente en [`Control Presupuestal y P&L Dinámico (FP&A).pdf`](Control Presupuestal y P&L Dinámico (FP&A).pdf).
+* **Archivo fuente (`.pbix`):** Disponible bajo solicitud para revisiones técnicas del modelo estrella, transformaciones en Power Query y lógica DAX.
 
 > *Las cifras financieras corporativas corresponden a un caso práctico simulado con fines demostrativos de portafolio, estructurado bajo criterios contables y de FP&A reales e integrado con la metodología de deflación del INPC (INEGI).*
